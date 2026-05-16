@@ -1,14 +1,27 @@
-import {test } from '../fixtures/test.fixture';
-import { expect } from '@playwright/test';
+import { test,expect } from '@playwright/test';
+import { HomePage } from '../pages/HomePage';
+import { CartPage } from '../pages/CartPage';
 
 
-test.describe('Cart - Add',()=>{
-    test("add product to cart",async({loggedInPage})=>{
+test.describe('Cart Feature',()=>{
+    test("add item to cart",async({page})=>{
+        const homePage = new HomePage(page);
+        const cartPage = new CartPage(page);
 
-        await loggedInPage.goto("/");
-        await loggedInPage.locator('[data-test="product-01KRRHCZZ7H825MHGR9KV8CDYZ"]').click();
-        await loggedInPage.locator('[data-test="add-to-cart"]').click();
+        await homePage.goto();
+        await homePage.openFirstProduct();
+        await cartPage.addToCart();
+        
+        const cartBadge = page.locator('[data-test="cart-quantity"]');
+        await expect(cartBadge).toHaveText('1');
 
-        await expect(loggedInPage.locator('.cart-count')).toHaveText('1');
+    });
+
+    test("remove item from cart",async({page})=>{
+        const cartPage = new CartPage(page);
+        await cartPage.gotoCart();
+        await cartPage.removeFirstItem('Test Product');
+
+        await expect(page.locator('[text=Cart is empty]')).toBeVisible({timeout: 5000});
     });
 });

@@ -1,13 +1,17 @@
 import { Page } from "@playwright/test";
 
 export class LoginPage {
-    constructor(private page: Page) {}
+    readonly page: Page;
+
+    constructor( page: Page) {
+        this.page = page;
+    }
     async goto(){
-        await this.page.goto('/auth/login');
+        await this.page.goto('/#/auth/login');
     }
     async login(email: string, password: string){
-        await this.page.fill('[data-test="email"]', email);
-        await this.page.fill('[data-test="password"]', password);
-        await this.page.click('[data-test="login-submit"]');
+        await this.page.locator('[data-test="email"]').fill(email);
+        await this.page.locator('[data-test="password"]').fill(password);
+        await this.page.locator('[data-test="login-submit"]').click();
     }
 }

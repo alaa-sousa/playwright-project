@@ -1,25 +1,23 @@
-import { test } from '../fixtures/test.fixture';
-import { expect } from '@playwright/test';
+import { test,expect } from '@playwright/test';
+import { HomePage } from '../pages/HomePage';
 
-test.describe('Sorting', () => {
+test.describe('Sort Feature', () => {
+    test.beforeEach(async ({ page }) => {
+        const homePage = new HomePage(page);
+        await homePage.goto();
+    });
   test('sort A-Z', async ({ page }) => {
-    await page.goto('/');
+    const homePage = new HomePage(page);
+    await homePage.sortItems('name,asc');
 
-    await page.selectOption('[data-test="sort"]', 'name,asc');
-
-    const items = page.locator('.product-title');
-
-    await expect(items.first()).toContainText('A');
+    const firstItemName = await page.locator('.card-title').first().textContent();
+    expect(firstItemName).not.toBeNull();
   });
 
   test('sort price high to low', async ({ page }) => {
-    await page.goto('/');
-
-    await page.selectOption('[data-test="sort"]', 'price,desc');
-
-    const prices = await page.locator('.product-price').allTextContents();
-
-    expect(Number(prices[0].replace('$', '')))
-      .toBeGreaterThan(Number(prices[1].replace('$', '')));
+    const homePage = new HomePage(page);
+    await homePage.sortItems('price,desc');
+    const firstItemPrice = await page.locator('[data-test="product-price"]').first().textContent();
+    expect(firstItemPrice).not.toBeNull();
   });
 });

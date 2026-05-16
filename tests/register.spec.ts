@@ -1,31 +1,30 @@
 import { test , expect } from '@playwright/test';
+import { RegisterPage } from '../pages/RegisterPage';
+import dotenv from 'dotenv';
 
-test("register",async({page})=>{
-    await page.goto("https://practicesoftwaretesting.com/");
-    await page.locator('[data-test="nav-sign-in"]').click();
-    await page.locator('[data-test="register-link"]').click();
-    await page.locator('[data-test="first-name"]').click();
-    await page.locator('[data-test="first-name"]').fill('alaa');
-    await page.locator('[data-test="last-name"]').click();
-    await page.locator('[data-test="last-name"]').fill('sousa');
-    await page.locator('[data-test="dob"]').click();
-    await page.locator('[data-test="dob"]').fill('2006-03-13');
-    await page.locator('[data-test="country"]').selectOption('PW');
-    await page.locator('[data-test="country"]').selectOption('PS');
-    await page.locator('[data-test="postal_code"]').click();
-    await page.locator('[data-test="postal_code"]').fill('4001');
-    await page.locator('[data-test="house_number"]').click();
-    await page.locator('[data-test="house_number"]').fill('0593049268');
-    await page.locator('[data-test="street"]').click();
-    await page.locator('[data-test="street"]').fill('aseera street');
-    await page.locator('[data-test="city"]').click();
-    await page.locator('[data-test="city"]').fill('Nablus');
-    await page.locator('[data-test="state"]').click();
-    await page.locator('[data-test="phone"]').click();
-    await page.locator('[data-test="phone"]').fill('0593049268');
-    await page.locator('[data-test="email"]').click();
-    await page.locator('[data-test="email"]').fill('alaa.sousa7@gmail.com');
-    await page.locator('[data-test="password"]').click();
-    await page.locator('[data-test="password"]').fill('Aabb.2006');
-    await page.locator('[data-test="register-submit"]').click();
-})
+test.use({storageState:{cookies:[],origins:[]}});
+
+test.describe('Register Feature', () => {
+
+    test('user should be able to register successfully', async ({ page }) => {
+        const registerPage = new RegisterPage(page);
+        await registerPage.goto();
+        const newUser = {
+            firstName: 'Test',
+            lastName: 'User',
+            dob: '1990-01-01',
+            address: '123 Main St',
+            postcode: '12345',
+            city: 'Nablus',
+            state: 'Palestine',
+            country: 'PS',
+            phone: '0599123456',
+            email: `testuser${Date.now()}@example.com`,
+            password: process.env.TEST_USER_PASSWORD || 'StrongPassword123!'
+        };
+        await registerPage.fillRegistrationForm(newUser);
+        await registerPage.submit();
+
+        await expect(page).toHaveURL('/.*login/');
+    });
+});
